@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>تایمر حرفه‌ای ترید</title>
+  <style>
+    /* ---------- Reset & Base ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #0b0f1a;
+      color: #e8edf5;
+      min-height: 100vh;
+      padding: 16px 12px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-container {
+      max-width: 650px;
+      width: 100%;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      text-align: center;
+      padding: 20px 0 10px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-weight: 300;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      color: #f5d742;
+      text-shadow: 0 0 20px rgba(245, 215, 66, 0.2);
+    }
+    .header h1 span {
+      font-weight: 600;
+    }
+    .header p {
+      color: #8892a8;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    /* ---------- Add Timer Form ---------- */
+    .add-form {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(6px);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 215, 0, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .add-form .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .add-form .row:last-child { margin-bottom: 0; }
+    .add-form label {
+      color: #b0baca;
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-width: 60px;
+    }
+    .add-form select,
+    .add-form input[type="number"],
+    .add-form input[type="file"] {
+      background: #1a1f2e;
+      border: 1px solid #2a3246;
+      border-radius: 40px;
+      padding: 10px 16px;
+      color: #e8edf5;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+      flex: 1;
+      min-width: 100px;
+    }
+    .add-form select:focus,
+    .add-form input:focus {
+      border-color: #f5d742;
+      box-shadow: 0 0 0 3px rgba(245, 215, 66, 0.15);
+    }
+    .add-form input[type="file"] {
+      padding: 8px 12px;
+      background: #111624;
+      border-style: dashed;
+    }
+    .add-form input[type="file"]::-webkit-file-upload-button {
+      background: #f5d742;
+      color: #0b0f1a;
+      border: none;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .add-form input[type="file"]::-webkit-file-upload-button:hover {
+      background: #e6c93a;
+    }
+    .add-form .sound-info {
+      font-size: 0.75rem;
+      color: #8892a8;
+      display: block;
+      margin-top: 4px;
+    }
+    .btn-add {
+      background: linear-gradient(135deg, #f5d742, #e6b800);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 28px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0b0f1a;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 15px rgba(245, 215, 66, 0.25);
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+    .btn-add:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 8px rgba(245, 215, 66, 0.15);
+    }
+
+    /* ---------- Timers List ---------- */
+    .timers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .timer-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 20px;
+      padding: 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .timer-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: #f5d742;
+      opacity: 0.3;
+      border-radius: 0 4px 4px 0;
+    }
+    .timer-card.active::before {
+      opacity: 0.9;
+      box-shadow: 0 0 20px rgba(245, 215, 66, 0.2);
+    }
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .timer-period {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f5d742;
+    }
+    .timer-period small {
+      font-weight: 300;
+      font-size: 0.8rem;
+      color: #8892a8;
+      margin-right: 6px;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .timer-controls button {
+      background: transparent;
+      border: none;
+      color: #8892a8;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 30px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .timer-controls button:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .timer-controls .btn-pause { color: #f5d742; }
+    .timer-controls .btn-pause.paused { color: #6c7a9a; }
+    .timer-controls .btn-delete { color: #e74c5e; }
+    .timer-body {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .timer-time {
+      font-size: 2.8rem;
+      font-weight: 300;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      color: #dce3f0;
+      min-width: 120px;
+    }
+    .timer-time.alert {
+      color: #f87171;
+      animation: pulse 0.6s ease-in-out 3;
+    }
+    .timer-status {
+      font-size: 0.8rem;
+      padding: 4px 14px;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #8892a8;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+    .timer-status.waiting { color: #6c7a9a; border-color: #2a3246; }
+    .timer-status.running { color: #5fcb7a; border-color: #5fcb7a40; }
+    .timer-status.alerted { color: #f87171; border-color: #f8717140; }
+    .timer-footer {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: #5a677f;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding-top: 10px;
+    }
+    .timer-footer .sound-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .timer-footer .sound-label span {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5a677f;
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 10px; opacity: 0.4; }
+    .empty-state p { font-size: 0.95rem; }
+
+    @media (max-width: 460px) {
+      .add-form .row { flex-direction: column; align-items: stretch; }
+      .add-form label { min-width: unset; }
+      .timer-time { font-size: 2.2rem; min-width: 90px; }
+      .timer-period { font-size: 1rem; }
+      .header h1 { font-size: 1.5rem; }
+    }
+    @media (min-width: 600px) {
+      .add-form .row { flex-wrap: nowrap; }
+      .add-form label { min-width: 80px; }
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0b0f1a; }
+    ::-webkit-scrollbar-thumb { background: #f5d74266; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <h1>⏱ <span>تایمر</span> ترید</h1>
+    <p>همگام با کندل‌ها &bull; هشدار ۳۰ ثانیه قبل از پایان</p>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <div class="row">
+      <label for="periodSelect">دوره</label>
+      <select id="periodSelect">
+        <option value="60">۱ دقیقه</option>
+        <option value="300" selected>۵ دقیقه</option>
+        <option value="900">۱۵ دقیقه</option>
+        <option value="1800">۳۰ دقیقه</option>
+        <option value="3600">۱ ساعت</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="soundFile">صدای زنگ</label>
+      <input type="file" id="soundFile" accept="audio/*">
+    </div>
+    <div class="row">
+      <label for="repeatCount">تعداد دفعات</label>
+      <input type="number" id="repeatCount" value="3" min="1" max="20">
+    </div>
+    <button class="btn-add" id="addBtn">➕ افزودن تایمر</button>
+    <div class="sound-info" id="soundInfo">⏺ در صورت عدم انتخاب صدا، از بوق پیش‌فرض استفاده می‌شود.</div>
+  </div>
+
+  <div class="timers-list" id="timersList">
+    <!-- Timers rendered by JS -->
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- Constants & State ----------
+    const STORAGE_KEY = 'tradeTimers';
+    let timers = [];          // array of timer objects
+    let timerInterval = null;
+    let audioContext = null;
+
+    // DOM refs
+    const listEl = document.getElementById('timersList');
+    const periodSelect = document.getElementById('periodSelect');
+    const soundFileInput = document.getElementById('soundFile');
+    const repeatCountInput = document.getElementById('repeatCount');
+    const addBtn = document.getElementById('addBtn');
+
+    // ---------- Helper Functions ----------
+    function formatTime(seconds) {
+      if (seconds < 0) seconds = 0;
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Get period name
+    function periodName(sec) {
+      const map = { 60: '۱ دقیقه', 300: '۵ دقیقه', 900: '۱۵ دقیقه', 1800: '۳۰ دقیقه', 3600: '۱ ساعت' };
+      return map[sec] || `${sec} ثانیه`;
+    }
+
+    // Play a beep using Web Audio API (fallback)
+    function playBeep(frequency = 800, duration = 200, count = 1, interval = 300) {
+      if (!audioContext) {
+        try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); }
+        catch(e) { return; }
+      }
+      let played = 0;
+      function beep() {
+        if (played >= count) return;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.frequency.value = frequency;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration/1000);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration/1000);
+        played++;
+        if (played < count) {
+          setTimeout(beep, interval);
+        }
+      }
+      beep();
+    }
+
+    // Play custom sound or fallback beep
+    function playSound(timer) {
+      const count = timer.repeatCount || 3;
+      if (timer.soundData) {
+        // Play using Audio element from blob URL
+        try {
+          const audio = new Audio(timer.soundData);
+          audio.loop = false;
+          let played = 0;
+          function playNext() {
+            if (played >= count) return;
+            const clone = audio.cloneNode();
+            clone.play().catch(() => {});
+            played++;
+            if (played < count) {
+              setTimeout(playNext, 400);
+            }
+          }
+          playNext();
+        } catch(e) {
+          playBeep(800, 200, count, 300);
+        }
+      } else {
+        playBeep(800, 200, count, 300);
+      }
+    }
+
+    // ---------- Timer Logic ----------
+    function getNextStart(period) {
+      // Returns the next absolute time (epoch ms) when a new period should start
+      // aligned to the clock: for 1min -> every minute at 00 seconds
+      // for 5min -> every 5 minutes at 00 seconds of those minutes
+      const now = Date.now();
+      const secondsSinceEpoch = Math.floor(now / 1000);
+      const mod = period;
+      const remainder = secondsSinceEpoch % mod;
+      const nextStart = secondsSinceEpoch + (mod - remainder);
+      return nextStart * 1000;
+    }
+
+    function updateTimer(timer) {
+      const now = Date.now();
+      if (timer.paused) return; // paused timers don't update
+
+      // If not yet started, set nextStart
+      if (!timer.nextStart) {
+        timer.nextStart = getNextStart(timer.period);
+        timer.status = 'waiting';
+        timer.remaining = timer.period;
+      }
+
+      const timeToStart = timer.nextStart - now;
+      if (timeToStart > 0) {
+        // waiting
+        timer.status = 'waiting';
+        timer.remaining = timer.period;
+        return;
+      }
+
+      // Timer is active (started)
+      const elapsed = now - timer.nextStart;
+      const remaining = timer.period - Math.floor(elapsed / 1000);
+      timer.remaining = remaining;
+
+      if (remaining > 0) {
+        // Check for alert (30 seconds before end)
+        if (remaining <= 30 && !timer.alerted) {
+          timer.alerted = true;
+          timer.status = 'alerted';
+          // play sound
+          playSound(timer);
+        } else {
+          timer.status = 'running';
+        }
+      } else {
+        // period finished, reset for next cycle
+        timer.alerted = false;
+        timer.nextStart = getNextStart(timer.period);
+        timer.remaining = timer.period;
+        timer.status = 'waiting';
+      }
+    }
+
+    function renderTimers() {
+      if (timers.length === 0) {
+        listEl.innerHTML = `<div class="empty-state"><div class="icon">⏳</div><p>هنوز تایمری اضافه نکرده‌اید.<br>از فرم بالا شروع کنید.</p></div>`;
+        return;
+      }
+
+      let html = '';
+      timers.forEach((t, idx) => {
+        const statusClass = t.status === 'waiting' ? 'waiting' : (t.status === 'alerted' ? 'alerted' : 'running');
+        const timeClass = t.status === 'alerted' ? 'alert' : '';
+        const displayTime = t.status === 'waiting' ? formatTime(t.period) : formatTime(t.remaining);
+        const isPaused = t.paused || false;
+        const pauseIcon = isPaused ? '▶' : '⏸';
+        const pauseClass = isPaused ? 'paused' : '';
+
+        html += `
+          <div class="timer-card ${t.status === 'running' || t.status === 'alerted' ? 'active' : ''}" data-idx="${idx}">
+            <div class="timer-header">
+              <div class="timer-period">${periodName(t.period)} <small>دوره</small></div>
+              <div class="timer-controls">
+                <button class="btn-pause ${pauseClass}" data-action="pause" data-idx="${idx}">${pauseIcon}</button>
+                <button class="btn-delete" data-action="delete" data-idx="${idx}">🗑</button>
+              </div>
+            </div>
+            <div class="timer-body">
+              <div class="timer-time ${timeClass}">${displayTime}</div>
+              <span class="timer-status ${statusClass}">${t.status === 'waiting' ? '⏳ منتظر' : (t.status === 'alerted' ? '🔔 زنگ!' : '▶ در حال اجرا')}</span>
+            </div>
+            <div class="timer-footer">
+              <span class="sound-label">🔊 ${t.soundName || 'بوق پیش‌فرض'}</span>
+              <span>🔁 ${t.repeatCount || 3} بار</span>
+              ${isPaused ? '<span style="color:#f5d742;">⏸ مکث</span>' : ''}
+            </div>
+          </div>
+        `;
+      });
+      listEl.innerHTML = html;
+    }
+
+    function saveTimers() {
+      try {
+        const data = timers.map(t => ({
+          period: t.period,
+          soundData: t.soundData || null,
+          soundName: t.soundName || null,
+          repeatCount: t.repeatCount,
+          paused: t.paused || false,
+          // we don't save nextStart, remaining, status because they are recalculated
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch(e) {}
+    }
+
+    function loadTimers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        timers = data.map(item => ({
+          period: item.period,
+          soundData: item.soundData || null,
+          soundName: item.soundName || null,
+          repeatCount: item.repeatCount || 3,
+          paused: item.paused || false,
+          nextStart: null,
+          remaining: item.period,
+          status: 'waiting',
+          alerted: false,
+        }));
+      } catch(e) { timers = []; }
+    }
+
+    // ---------- Main Loop ----------
+    function tick() {
+      let changed = false;
+      timers.forEach(t => {
+        const oldStatus = t.status;
+        updateTimer(t);
+        if (t.status !== oldStatus) changed = true;
+      });
+      renderTimers();
+      saveTimers();
+    }
+
+    function startLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      tick(); // immediate update
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    // ---------- Add Timer ----------
+    function addTimer() {
+      const period = parseInt(periodSelect.value, 10);
+      const repeatCount = parseInt(repeatCountInput.value, 10) || 3;
+      const file = soundFileInput.files[0];
+      let soundData = null;
+      let soundName = null;
+
+      if (file) {
+        soundName = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          soundData = e.target.result; // data URL
+          const timer = createTimerObject(period, soundData, soundName, repeatCount);
+          timers.push(timer);
+          saveTimers();
+          renderTimers();
+          // reset file input
+          soundFileInput.value = '';
+        };
+        reader.readAsDataURL(file);
+        // disable add button briefly to avoid multiple
+        addBtn.disabled = true;
+        setTimeout(() => addBtn.disabled = false, 500);
+        return; // async
+      } else {
+        // no file, use default sound (null)
+        const timer = createTimerObject(period, null, null, repeatCount);
+        timers.push(timer);
+        saveTimers();
+        renderTimers();
+      }
+    }
+
+    function createTimerObject(period, soundData, soundName, repeatCount) {
+      return {
+        period: period,
+        soundData: soundData,
+        soundName: soundName,
+        repeatCount: repeatCount,
+        paused: false,
+        nextStart: null,
+        remaining: period,
+        status: 'waiting',
+        alerted: false,
+      };
+    }
+
+    // ---------- Event Handlers ----------
+    function handleAction(e) {
+      const target = e.target.closest('button');
+      if (!target) return;
+      const action = target.dataset.action;
+      const idx = parseInt(target.dataset.idx, 10);
+      if (isNaN(idx) || idx < 0 || idx >= timers.length) return;
+
+      if (action === 'delete') {
+        if (confirm('آیا این تایمر حذف شود؟')) {
+          timers.splice(idx, 1);
+          saveTimers();
+          renderTimers();
+        }
+      } else if (action === 'pause') {
+        const t = timers[idx];
+        t.paused = !t.paused;
+        if (t.paused) {
+          // stop any alerts? just pause
+        } else {
+          // resume: recalc nextStart if needed
+          t.nextStart = getNextStart(t.period);
+          t.status = 'waiting';
+          t.alerted = false;
+        }
+        saveTimers();
+        renderTimers();
+      }
+    }
+
+    // ---------- Init ----------
+    function init() {
+      loadTimers();
+      renderTimers();
+      startLoop();
+
+      addBtn.addEventListener('click', addTimer);
+      listEl.addEventListener('click', handleAction);
+
+      // request audio context on user gesture
+      document.addEventListener('click', function initAudio() {
+        if (!audioContext) {
+          try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); }
+          catch(e) {}
+        }
+      }, { once: true });
+    }
+
+    init();
+
+  })();
+</script>
+
+</body>
+</html>
